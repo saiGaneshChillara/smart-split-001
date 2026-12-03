@@ -1,5 +1,6 @@
 import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
+import { describe, it, beforeAll, afterAll } from '@jest/globals';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 
@@ -17,19 +18,25 @@ describe('Health endpoints (e2e)', () => {
   });
 
   afterAll(async () => {
-    await app.close();
+    await app?.close();
   });
 
-  it('GET /health/live', () => {
-    return request(app.getHttpServer())
+  it('GET /health/live', async () => {
+    await request(app.getHttpServer())
       .get('/api/v1/health/live')
       .expect(200)
       .expect({ status: 'ok' });
   });
 
-  it('GET /health/ready', () => {
-    return request(app.getHttpServer())
+  it('GET /health/ready', async () => {
+    await request(app.getHttpServer())
       .get('/api/v1/health/ready')
+      .expect(200);
+  });
+
+  it('GET /health/redis', async () => {
+    await request(app.getHttpServer())
+      .get('/api/v1/health/redis')
       .expect(200);
   });
 });

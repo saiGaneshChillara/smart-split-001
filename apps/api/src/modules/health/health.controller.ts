@@ -5,6 +5,7 @@ import {
   HealthIndicatorService,
 } from '@nestjs/terminus';
 import { DatabaseService } from '../../infrastructure/database/database.service';
+import { RedisService } from '../../infrastructure/redis/redis.service';
 
 @Controller('health')
 export class HealthController {
@@ -12,6 +13,7 @@ export class HealthController {
     private readonly health: HealthCheckService,
     private readonly indicator: HealthIndicatorService,
     private readonly database: DatabaseService,
+    private readonly redis: RedisService,
   ) {}
 
   @Get('live')
@@ -28,6 +30,23 @@ export class HealthController {
 
         try {
           await this.database.ping();
+          return check.up();
+        } catch {
+          return check.down();
+        }
+      },
+    ]);
+  }
+
+  @Get('redis')
+  @HealthCheck()
+  redisHealth() {
+    return this.health.check([
+      async () => {
+        const check = this.indicator.check('redis');
+
+        try {
+          await this.redis.ping();
           return check.up();
         } catch {
           return check.down();
