@@ -3,6 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import { describe, it, beforeAll, afterAll } from '@jest/globals';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
+import { configureApp } from '../src/config/app.config';
 
 describe('Health endpoints (e2e)', () => {
   let app: INestApplication;
@@ -13,7 +14,7 @@ describe('Health endpoints (e2e)', () => {
     }).compile();
 
     app = module.createNestApplication();
-    app.setGlobalPrefix('api/v1');
+    configureApp(app);
     await app.init();
   });
 
