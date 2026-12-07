@@ -1,6 +1,6 @@
-import { Test } from '@nestjs/testing';
+import { afterAll, beforeAll, describe, it } from '@jest/globals';
 import { INestApplication } from '@nestjs/common';
-import { describe, it, beforeAll, afterAll } from '@jest/globals';
+import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/config/app.config';
@@ -30,14 +30,21 @@ describe('Health endpoints (e2e)', () => {
   });
 
   it('GET /health/ready', async () => {
-    await request(app.getHttpServer())
-      .get('/api/v1/health/ready')
-      .expect(200);
+    await request(app.getHttpServer()).get('/api/v1/health/ready').expect(200);
   });
 
   it('GET /health/redis', async () => {
+    await request(app.getHttpServer()).get('/api/v1/health/redis').expect(200);
+  });
+
+  it('returns standardized errors for unknown routes', async () => {
     await request(app.getHttpServer())
-      .get('/api/v1/health/redis')
-      .expect(200);
+      .get('/api/v1/unknown')
+      .expect(404)
+      .expect(({ body }) => {
+        expect(body.success).toBe(false);
+        expect(body.statusCode).toBe(404);
+        expect(body.path).toBe('/api/v1/unknown');
+      });
   });
 });
